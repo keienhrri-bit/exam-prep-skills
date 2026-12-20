@@ -402,3 +402,64 @@ def test_repo_passes_privacy_scan():
     r = subprocess.run([sys.executable, str(ROOT / "tools/privacy_scan.py"), "--root", str(ROOT)],
                        capture_output=True, text=True, encoding="utf-8", env=UTF8)
     assert r.returncode == 0, r.stdout
+
+
+# ---- 0.2.0：三列分加总、整卷难度统计 ----
+
+sums = load("skills/kaoyan-grading/scripts/sum_scores.py", "sum_scores")
+pstats = load("skills/kaoyan-mock-exam/scripts/paper_stats.py", "paper_stats")
+EXAMPLE_3COL = ROOT / "examples/synthetic-mechanics/grading_three_column.md"
+MOCK_ASSETS = ROOT / "skills/kaoyan-mock-exam/assets"
+
+
+def test_sum_scores_example_totals(capsys):
+    assert sums.main([str(EXAMPLE_3COL), "--pass", "12", "--low", "9"]) == 0
+    out = capsys.readouterr().out
+    assert "全卷 | 15 | 8 | 8 | 11 |" in out
+    assert "按过程分原则给的分（R1、R7、R13，严端不给）：0" in out
+    assert "离下线不到 3 分，标边界" in out
+
+
+def test_sum_scores_flags_bad_rows(tmp_path, capsys):
+    g = tmp_path / "grading.md"
+    g.write_text(
+        "| 题 | 评分点 | 分值 | 严端给 | 中心给 | 宽端给 | 规则 | 把握 |\n"
+        "|---|---|---|---|---|---|---|---|\n"
+        "| 一·1 | a | 2 | 2 | 1 | 2 | | 高 |\n"
+        "| 一·2 | b | 3 | 0 | 2 | 2 | | 中 |\n"
+        "| 二·1 | c | 4 | 1 | 3 | 4 | R1 给过程分 | 低 |\n", encoding="utf-8")
+    assert sums.main([str(g), "--exclude", "一", "--pass", "3"]) == 1
+    out = capsys.readouterr().out
+    assert "要求 0 ≤ 严端 ≤ 中心 ≤ 宽端 ≤ 分值" in out
+    assert "中心比严端多给，但“规则”栏没写依据" in out
+    assert "门槛口径（不计 一） | 4 | 1 | 3 | 4 |" in out
+    assert "按过程分原则给的分（R1、R7、R13，严端不给）：2" in out
+    assert "边界" in out
+
+
+def test_paper_stats_bad_paper_fails_gates(tmp_path, capsys):
+    out_md = tmp_path / "stats.md"
+    code = pstats.main([str(MOCK_ASSETS / "example-past-papers.csv"),
+                        str(MOCK_ASSETS / "example-new-paper-bad.csv"), "-o", str(out_md)])
+    assert code == 1
+    text = out_md.read_text(encoding="utf-8")
+    assert "| 二题位不出新方向 | 不过 | 二·2 |" in text
+    assert "| 送分来源 ≥ 2 | 不过 | 0 |" in text
+    assert "| 超出考纲字面 O = 0 | 不过 | O = 1 |" in text
+    assert "送分来源 = 0（真题 2—4）" in text
+
+
+def test_paper_stats_good_paper_passes(capsys):
+    code = pstats.main([str(MOCK_ASSETS / "example-past-papers.csv"),
+                        str(MOCK_ASSETS / "example-new-paper-good.csv")])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "| 送分来源 ≥ 2 | 过 | 4 |" in out
+    assert "| 难点题 ≤ 3 | 过 | 1 |" in out
+
+
+def test_paper_stats_rejects_bad_input(tmp_path, capsys):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("题号,题位,新旧N\n二·1,二,5\n", encoding="utf-8")
+    assert pstats.main([str(MOCK_ASSETS / "example-past-papers.csv"), str(bad)]) == 2
+    assert "新旧N 只能是 0—3" in capsys.readouterr().out

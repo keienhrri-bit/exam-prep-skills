@@ -21,7 +21,8 @@ The screenshots come from the bundled synthetic example: an original mechanics p
 |---|---|
 | `kaoyan-setup` | Creates the study workspace (folders, `AGENTS.md`, `CLAUDE.md`, status card, decision log, lessons log) and the config file `kaoyan.yaml` |
 | `kaoyan-tutor` | Tutor that has you try first, then points to the exact step that went wrong; every step of a derivation comes with its justification |
-| `kaoyan-grading` | Photo → transcript → you confirm unclear spots → rubric grading at two strictness levels → one independent regrade → report |
+| `kaoyan-grading` | Rubric frozen before reading the answers → photo transcript → you confirm unclear spots → three scores per rubric point (strict, centre, lenient), summed by a script and compared with your pass line → optional independent regrade → report |
+| `kaoyan-mock-exam` | Mock and adapted papers and topic packs built around "mother problems": two hard gates, a per-question feature table and a whole-paper check against past papers' range of easy marks and hard questions |
 | `kaoyan-plan` | Checkpoint reviews and weekly plans: two different drafts, you choose |
 | `kaoyan-archive` | Files exported study chats into the right subject folder; plans first, moves after a spot check, never deletes |
 | `kaoyan-daily-pack` | A daily "read, then answer" pack plus a prompt for memorisation-heavy, multiple-choice subjects |

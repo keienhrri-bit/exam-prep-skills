@@ -17,10 +17,10 @@ def frontmatter(path):
     return fields, text[m.end():]
 
 
-def test_nine_skills():
+def test_ten_skills():
     assert [p.name for p in SKILL_DIRS] == sorted([
         "kaoyan-setup", "kaoyan-tutor", "kaoyan-grading", "kaoyan-plan", "kaoyan-archive",
-        "kaoyan-daily-pack", "kaoyan-report", "kaoyan-retro", "physics-svg-tutor"])
+        "kaoyan-daily-pack", "kaoyan-report", "kaoyan-retro", "physics-svg-tutor", "kaoyan-mock-exam"])
 
 
 @pytest.mark.parametrize("d", SKILL_DIRS, ids=lambda p: p.name)

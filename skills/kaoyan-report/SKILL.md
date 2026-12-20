@@ -37,7 +37,7 @@ uv run <本 skill 目录>/scripts/build_report.py <正文.md> <输出.pdf> "<页
 ## 正文能用的写法
 
 - 封面块：`<div class="cover"><div class="kicker">科目 · 卷名</div>`，空一行写 `# 两行标题<br>第二行`，再 `<div class="meta">日期、用了哪些材料、谁转录谁复判</div></div>`。**材料和过程只在 meta 里交代一次。**
-- 四格数字：`<div class="tiles"><div class="tile"><div class="big">8<small> / 15</small></div><div class="lab">正常尺度</div></div>…</div>`
+- 四格数字：`<div class="tiles"><div class="tile"><div class="big">8<small> / 15</small></div><div class="lab">中心分</div></div>…</div>`
 - 提示框：`::: key`（蓝，结论）、`::: warn`（红，别再犯）、`::: tip`（绿，怎么做）。
 - 题卡（解析集、订正册）：题头 `<div class="ch"><span class="no">3</span><span class="tt">题干简述</span><span class="sc"><b>1</b> / 6</span></div>`，下面接 `::: q`（题面）、`::: you`（学生原话，楷体）、`::: err`（错在哪一步）、`::: sol`（标准解答）、`::: pts`（评分点）、`::: mem`（要记住的）、`::: pit`（易错点）、`::: chk`（自查）。
 - 状态标签 `<span class="st ok|mid|bad|info">稳</span>`；判定 `<span class="ok">对</span>`、`<span class="no">错</span>`、`<span class="part">部分</span>`；行内学生原话 `<span class="you">…</span>`。
